@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محول التواريخ العربية</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="language-switcher">
+        <button class="lang-btn active" data-lang="ar">ع</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1 data-key="title">📅 محول التواريخ العربية</h1>
+            <p data-key="subtitle">حول التواريخ العربية إلى صيغة dd/mm/yyyy بسهولة</p>
+        </div>
+        
+        <div class="content">
+            <div class="example">
+                <h3 data-key="exampleInputTitle">مثال على الإدخال:</h3>
+                <code>2 أكتوبر، 2:03 م<br>( 9أكتوبر 2025( 2:51م<br>22-5-2022<br>1/10/2024<br>2 October, 2:03 PM<br>( 9October 2025( 2:51PM<br>22-5-2022<br>1/10/2024</code>
+                <h3 style="margin-top: 15px;" data-key="exampleOutputTitle">النتيجة:</h3>
+                <code>02/10/2024<br>09/10/2025<br>22/05/2022<br>01/10/2024<br>02/10/2024<br>09/10/2025<br>22/05/2022<br>01/10/2024</code>
+            </div>
+            
+            <div class="year-input">
+                <label for="yearInput" data-key="yearLabel">السنة الافتراضية (إذا لم تكن موجودة في التاريخ):</label>
+                <input type="number" id="yearInput" value="2024" min="1900" max="2100">
+            </div>
+            
+            <div class="input-section">
+                <label for="inputDates" data-key="inputLabel">الصق التواريخ هنا (سطر واحد لكل تاريخ):</label>
+                <textarea id="inputDates" data-placeholder-key="inputPlaceholder"></textarea>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-convert" onclick="convertDates()">
+                    <span data-key="convertBtn">تحويل التواريخ</span>
+                </button>
+                <button class="btn-clear" onclick="clearAll()">
+                    <span data-key="clearBtn">مسح الكل</span>
+                </button>
+                <button class="btn-copy" onclick="copyResults()">
+                    <span data-key="copyBtn">نسخ النتائج</span>
+                </button>
+                <button class="btn-download" onclick="downloadExcel()">
+                    <span data-key="downloadBtn">📥 تحميل Excel</span>
+                </button>
+            </div>
+            
+            <div class="stats" id="stats" style="display: none;">
+                <div class="stat-item">
+                    <div class="number" id="totalCount">0</div>
+                    <div class="label" data-key="totalLabel">إجمالي الصفوف</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" id="successCount">0</div>
+                    <div class="label" data-key="successLabel">تم التحويل بنجاح</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" id="errorCount">0</div>
+                    <div class="label" data-key="errorLabel">أخطاء</div>
+                </div>
+            </div>
+            
+            <div class="input-section">
+                <label for="outputDates" data-key="outputLabel">النتائج المحولة:</label>
+                <textarea id="outputDates" readonly data-placeholder-key="outputPlaceholder"></textarea>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="translations.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

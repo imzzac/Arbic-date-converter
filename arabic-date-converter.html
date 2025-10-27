@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محول التواريخ العربية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .language-switcher {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            padding: 6px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .lang-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            border-radius: 50px;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            min-width: 40px;
+        }
+        
+        .lang-btn:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .lang-btn.active {
+            background: linear-gradient(135deg, #8b5cf6 0%, #db2777 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.8) 0%, rgba(219, 39, 119, 0.8) 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header p {
+            opacity: 0.95;
+            font-size: 1.2em;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-section label {
+            display: block;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #e0e0e0;
+            letter-spacing: 0.3px;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            font-size: 1em;
+            font-family: 'Courier New', monospace;
+            color: #e0e0e0;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+        
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: rgba(139, 92, 246, 0.8);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            flex: 1;
+            min-width: 150px;
+            padding: 16px 32px;
+            font-size: 1.05em;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        button span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .btn-convert {
+            background: linear-gradient(135deg, #8b5cf6 0%, #db2777 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+        
+        .btn-convert:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.6);
+        }
+        
+        .btn-clear {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn-clear:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.6);
+        }
+        
+        .btn-copy {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-copy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.6);
+        }
+        
+        .stats {
+            background: rgba(139, 92, 246, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-item:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+        }
+        
+        .stat-item .number {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #8b5cf6 0%, #db2777 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-item .label {
+            color: #a0a0a0;
+            margin-top: 8px;
+            font-size: 0.95em;
+        }
+        
+        .example {
+            background: rgba(251, 191, 36, 0.1);
+            border-right: 4px solid #fbbf24;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+        }
+        
+        body[dir="ltr"] .example {
+            border-right: none;
+            border-left: 4px solid #fbbf24;
+        }
+        
+        .example h3 {
+            color: #fbbf24;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .example code {
+            display: block;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-family: 'Courier New', monospace;
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            display: none;
+            z-index: 1000;
+            animation: slideDown 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .year-input {
+            margin-bottom: 25px;
+        }
+        
+        .year-input label {
+            display: block;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #e0e0e0;
+        }
+        
+        .year-input input {
+            width: 200px;
+            padding: 12px 16px;
+            font-size: 1em;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            color: #e0e0e0;
+        }
+        
+        .year-input input:focus {
+            outline: none;
+            border-color: rgba(139, 92, 246, 0.8);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="language-switcher">
+        <button class="lang-btn active" data-lang="ar">ع</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1 data-key="title">📅 محول التواريخ العربية</h1>
+            <p data-key="subtitle">حول التواريخ العربية إلى صيغة dd/mm/yyyy بسهولة</p>
+        </div>
+        
+        <div class="content">
+            <div class="example">
+                <h3 data-key="exampleInputTitle">مثال على الإدخال:</h3>
+                <code>2 أكتوبر، 2:03 م<br>( 9أكتوبر 2025( 2:51م<br>22-5-2022<br>1/10/2024</code>
+                <h3 style="margin-top: 15px;" data-key="exampleOutputTitle">النتيجة:</h3>
+                <code>02/10/2024<br>09/10/2025<br>22/05/2022<br>01/10/2024</code>
+            </div>
+            
+            <div class="year-input">
+                <label for="yearInput" data-key="yearLabel">السنة الافتراضية (إذا لم تكن موجودة في التاريخ):</label>
+                <input type="number" id="yearInput" value="2024" min="1900" max="2100">
+            </div>
+            
+            <div class="input-section">
+                <label for="inputDates" data-key="inputLabel">الصق التواريخ هنا (سطر واحد لكل تاريخ):</label>
+                <textarea id="inputDates" data-placeholder-key="inputPlaceholder"></textarea>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-convert" onclick="convertDates()"><span data-key="convertBtn">تحويل التواريخ</span></button>
+                <button class="btn-clear" onclick="clearAll()"><span data-key="clearBtn">مسح الكل</span></button>
+                <button class="btn-copy" onclick="copyResults()"><span data-key="copyBtn">نسخ النتائج</span></button>
+            </div>
+            
+            <div class="stats" id="stats" style="display: none;">
+                <div class="stat-item">
+                    <div class="number" id="totalCount">0</div>
+                    <div class="label" data-key="totalLabel">إجمالي الصفوف</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" id="successCount">0</div>
+                    <div class="label" data-key="successLabel">تم التحويل بنجاح</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" id="errorCount">0</div>
+                    <div class="label" data-key="errorLabel">أخطاء</div>
+                </div>
+            </div>
+            
+            <div class="input-section">
+                <label for="outputDates" data-key="outputLabel">النتائج المحولة:</label>
+                <textarea id="outputDates" readonly data-placeholder-key="outputPlaceholder"></textarea>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const translations = {
+            ar: {
+                title: '📅 محول التواريخ العربية',
+                subtitle: 'حول التواريخ العربية إلى صيغة dd/mm/yyyy بسهولة',
+                exampleInputTitle: 'مثال على الإدخال:',
+                exampleOutputTitle: 'النتيجة:',
+                yearLabel: 'السنة الافتراضية (إذا لم تكن موجودة في التاريخ):',
+                inputLabel: 'الصق التواريخ هنا (سطر واحد لكل تاريخ):',
+                inputPlaceholder: 'مثال:\n2 أكتوبر، 2:03 م\n1 أكتوبر، 2:00 م\n( 9أكتوبر 2025( 2:51م\n( 8أكتوبر 2025( 2:26م',
+                convertBtn: 'تحويل التواريخ',
+                clearBtn: 'مسح الكل',
+                copyBtn: 'نسخ النتائج',
+                totalLabel: 'إجمالي الصفوف',
+                successLabel: 'تم التحويل بنجاح',
+                errorLabel: 'أخطاء',
+                outputLabel: 'النتائج المحولة:',
+                outputPlaceholder: 'ستظهر النتائج هنا...',
+                toastEnterDates: 'الرجاء إدخال تواريخ للتحويل',
+                toastSuccess: 'تم تحويل {success} من {total} تاريخ بنجاح!',
+                toastCleared: 'تم مسح جميع البيانات',
+                toastNoResults: 'لا توجد نتائج للنسخ',
+                toastCopied: 'تم نسخ النتائج إلى الحافظة!',
+                toastCopyFailed: 'فشل النسخ، الرجاء المحاولة مرة أخرى',
+                errorPrefix: 'خطأ في السطر'
+            },
+            en: {
+                title: '📅 Arabic Date Converter',
+                subtitle: 'Convert Arabic dates to dd/mm/yyyy format easily',
+                exampleInputTitle: 'Input Example:',
+                exampleOutputTitle: 'Output:',
+                yearLabel: 'Default Year (if not present in date):',
+                inputLabel: 'Paste dates here (one per line):',
+                inputPlaceholder: 'Example:\n2 أكتوبر، 2:03 م\n1 أكتوبر، 2:00 م\n( 9أكتوبر 2025( 2:51م\n( 8أكتوبر 2025( 2:26م',
+                convertBtn: 'Convert Dates',
+                clearBtn: 'Clear All',
+                copyBtn: 'Copy Results',
+                totalLabel: 'Total Rows',
+                successLabel: 'Successfully Converted',
+                errorLabel: 'Errors',
+                outputLabel: 'Converted Results:',
+                outputPlaceholder: 'Results will appear here...',
+                toastEnterDates: 'Please enter dates to convert',
+                toastSuccess: 'Successfully converted {success} out of {total} dates!',
+                toastCleared: 'All data cleared',
+                toastNoResults: 'No results to copy',
+                toastCopied: 'Results copied to clipboard!',
+                toastCopyFailed: 'Copy failed, please try again',
+                errorPrefix: 'Error on line'
+            }
+        };
+
+        let currentLang = 'ar';
+
+        // Language switcher
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const lang = btn.dataset.lang;
+                switchLanguage(lang);
+            });
+        });
+
+        function switchLanguage(lang) {
+            currentLang = lang;
+            
+            // Update active button
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+            
+            // Update direction and lang attribute
+            document.documentElement.lang = lang;
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            // Update all translated elements
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.dataset.key;
+                if (translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+            
+            // Update placeholders
+            document.querySelectorAll('[data-placeholder-key]').forEach(el => {
+                const key = el.dataset.placeholderKey;
+                if (translations[lang][key]) {
+                    el.placeholder = translations[lang][key];
+                }
+            });
+        }
+
+        const arabicMonths = {
+            'يناير': 1,
+            'فبراير': 2,
+            'مارس': 3,
+            'ابريل': 4,
+            'أبريل': 4,
+            'مايو': 5,
+            'يونيو': 6,
+            'يوليو': 7,
+            'أغسطس': 8,
+            'سبتمبر': 9,
+            'أكتوبر': 10,
+            'اكتوبر': 10,
+            'نوفمبر': 11,
+            'ديسمبر': 12
+        };
+        
+        function convertDates() {
+            const input = document.getElementById('inputDates').value.trim();
+            const defaultYear = document.getElementById('yearInput').value || '2024';
+            
+            if (!input) {
+                showToast(translations[currentLang].toastEnterDates, 'error');
+                return;
+            }
+            
+            const lines = input.split('\n').filter(line => line.trim());
+            const results = [];
+            let successCount = 0;
+            let errorCount = 0;
+            
+            lines.forEach((line, index) => {
+                try {
+                    const converted = convertSingleDate(line.trim(), defaultYear);
+                    results.push(converted);
+                    successCount++;
+                } catch (error) {
+                    results.push(`${translations[currentLang].errorPrefix} ${index + 1}: ${line}`);
+                    errorCount++;
+                }
+            });
+            
+            document.getElementById('outputDates').value = results.join('\n');
+            
+            // Update stats
+            document.getElementById('stats').style.display = 'grid';
+            document.getElementById('totalCount').textContent = lines.length;
+            document.getElementById('successCount').textContent = successCount;
+            document.getElementById('errorCount').textContent = errorCount;
+            
+            const successMsg = translations[currentLang].toastSuccess
+                .replace('{success}', successCount)
+                .replace('{total}', lines.length);
+            showToast(successMsg, 'success');
+        }
+        
+        function convertSingleDate(dateStr, defaultYear) {
+            // Check if it's already in dd-mm-yyyy or d-m-yyyy format
+            const dashFormat = dateStr.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+            if (dashFormat) {
+                const day = dashFormat[1].padStart(2, '0');
+                const month = dashFormat[2].padStart(2, '0');
+                const year = dashFormat[3];
+                return `${day}/${month}/${year}`;
+            }
+            
+            // Check if it's already in dd/mm/yyyy or d/m/yyyy format
+            const slashFormat = dateStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (slashFormat) {
+                const day = slashFormat[1].padStart(2, '0');
+                const month = slashFormat[2].padStart(2, '0');
+                const year = slashFormat[3];
+                return `${day}/${month}/${year}`;
+            }
+            
+            // Remove parentheses, commas and extra spaces
+            dateStr = dateStr.replace(/[()]/g, ' ').replace(/،/g, ' ').replace(/\s+/g, ' ').trim();
+            
+            let day = null;
+            let month = null;
+            let year = null;
+            
+            // Try to find day and year using regex
+            const numbers = dateStr.match(/\d+/g);
+            
+            // Find month (Arabic name) - check all Arabic month names
+            for (let monthName in arabicMonths) {
+                if (dateStr.includes(monthName)) {
+                    month = arabicMonths[monthName];
+                    break;
+                }
+            }
+            
+            // Process numbers to find day and year
+            if (numbers && numbers.length > 0) {
+                for (let num of numbers) {
+                    const numInt = parseInt(num);
+                    
+                    // If it's a year (4 digits or between 1900-2100)
+                    if (numInt >= 1900 && numInt <= 2100) {
+                        year = numInt;
+                    }
+                    // If it's a day (1-31) and we haven't found day yet
+                    else if (numInt >= 1 && numInt <= 31 && day === null) {
+                        day = numInt;
+                    }
+                }
+            }
+            
+            // Use default year if not found
+            if (year === null) {
+                year = defaultYear;
+            }
+            
+            if (day === null || month === null) {
+                throw new Error('Invalid date format');
+            }
+            
+            // Format as dd/mm/yyyy
+            const formattedDay = day.toString().padStart(2, '0');
+            const formattedMonth = month.toString().padStart(2, '0');
+            
+            return `${formattedDay}/${formattedMonth}/${year}`;
+        }
+        
+        function clearAll() {
+            document.getElementById('inputDates').value = '';
+            document.getElementById('outputDates').value = '';
+            document.getElementById('stats').style.display = 'none';
+            showToast(translations[currentLang].toastCleared, 'info');
+        }
+        
+        function copyResults() {
+            const output = document.getElementById('outputDates').value;
+            
+            if (!output) {
+                showToast(translations[currentLang].toastNoResults, 'error');
+                return;
+            }
+            
+            navigator.clipboard.writeText(output).then(() => {
+                showToast(translations[currentLang].toastCopied, 'success');
+            }).catch(() => {
+                showToast(translations[currentLang].toastCopyFailed, 'error');
+            });
+        }
+        
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            
+            if (type === 'error') {
+                toast.style.background = 'rgba(239, 68, 68, 0.95)';
+            } else if (type === 'info') {
+                toast.style.background = 'rgba(59, 130, 246, 0.95)';
+            } else {
+                toast.style.background = 'rgba(16, 185, 129, 0.95)';
+            }
+            
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Initialize with default placeholders
+        switchLanguage('ar');
+    </script>
+</body>
+</html>
