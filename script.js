@@ -52,6 +52,7 @@ const englishMonths = {
 // Initialize the application
 document.addEventListener('DOMContentLoaded', function() {
     initializeLanguageSwitcher();
+    initializeTheme();
     switchLanguage('ar');
 });
 
@@ -60,9 +61,33 @@ function initializeLanguageSwitcher() {
     document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const lang = btn.dataset.lang;
-            switchLanguage(lang);
+            if (lang) {
+                switchLanguage(lang);
+            }
         });
     });
+}
+
+// Theme handling
+function initializeTheme() {
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+    setTheme(initialTheme);
+
+    const toggle = document.getElementById('themeToggle');
+    if (toggle) {
+        toggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            setTheme(next);
+        });
+    }
+}
+
+function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
 }
 
 function switchLanguage(lang) {
